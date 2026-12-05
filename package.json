@@ -1,0 +1,12 @@
+{
+  "name": "hotdoner-design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HOT DÖNER — Gece Vardiyası: GDD, sistem mimarisi ve tasarım verisi doğrulama araçları",
+  "type": "module",
+  "scripts": {
+    "validate": "node tools/datavalidate.mjs",
+    "test": "node tools/datavalidate.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

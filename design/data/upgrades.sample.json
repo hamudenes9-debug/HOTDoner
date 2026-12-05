@@ -1,0 +1,77 @@
+{
+  "contentVersion": "1.0.0",
+  "upgrades": [
+    {
+      "id": "U-GOZ-01",
+      "branch": "goz",
+      "name": { "tr": "Geniş Açı Kamera", "en": "Wide-Angle Camera" },
+      "cost": 250,
+      "requires": [],
+      "effect": { "cameraFovDeg": 110 },
+      "tradeoff": { "powerPerSec": 1.5 }
+    },
+    {
+      "id": "U-GOZ-02",
+      "branch": "goz",
+      "name": { "tr": "Termal Mod", "en": "Thermal Mode" },
+      "cost": 700,
+      "requires": ["U-GOZ-01"],
+      "effect": { "revealsCrowdAsMass": true },
+      "tradeoff": { "powerPerSec": 3 }
+    },
+    {
+      "id": "U-EL-01",
+      "branch": "el",
+      "name": { "tr": "Hızlı Bıçak", "en": "Fast Blade" },
+      "cost": 200,
+      "requires": [],
+      "effect": { "sliceTimeMs": -350 },
+      "tradeoff": { "noiseLevel": 2 }
+    },
+    {
+      "id": "U-EL-02",
+      "branch": "el",
+      "name": { "tr": "İkinci Ocak", "en": "Second Spit" },
+      "cost": 650,
+      "requires": ["U-EL-01"],
+      "effect": { "meatPerMinute": 2 },
+      "tradeoff": { "gasPerSec": 1 }
+    },
+    {
+      "id": "U-YOL-01",
+      "branch": "yol",
+      "name": { "tr": "Uzun Menzil Fener", "en": "Long-Range Torch" },
+      "cost": 300,
+      "requires": [],
+      "effect": { "torchRangeM": 6 },
+      "tradeoff": { "batteryPerSec": 1.4 }
+    },
+    {
+      "id": "U-YOL-02",
+      "branch": "yol",
+      "name": { "tr": "İkinci Gece Kelimesi", "en": "Second Night Word" },
+      "cost": 500,
+      "requires": ["U-YOL-01"],
+      "effect": { "nightWords": 2 },
+      "tradeoff": { "protocolTimeSec": 3 }
+    },
+    {
+      "id": "U-ORT-01",
+      "branch": "ortak",
+      "name": { "tr": "Kepenk Takviyesi", "en": "Shutter Reinforcement" },
+      "cost": 400,
+      "requires": [],
+      "effect": { "shutterHits": 6 },
+      "tradeoff": { "powerPerActuation": 8 }
+    },
+    {
+      "id": "U-ORT-02",
+      "branch": "ortak",
+      "name": { "tr": "Çay Ocağı", "en": "Tea Station" },
+      "cost": 350,
+      "requires": [],
+      "effect": { "composureRegenPerSec": 3 },
+      "tradeoff": { "requiresLeaveStation": true }
+    }
+  ]
+}

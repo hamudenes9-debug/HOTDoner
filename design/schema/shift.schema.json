@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "https://hotdoner.game/schema/shift.schema.json",
+  "title": "ShiftDef",
+  "description": "Bir gecenin (vardiyanın) zaman çizelgesi ve denge parametreleri.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shift", "durationSec", "phases", "waves", "economy", "tension"],
+  "properties": {
+    "shift": { "type": "integer", "minimum": 1 },
+    "durationSec": { "type": "integer", "minimum": 480, "maximum": 1800 },
+    "phases": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "startSec", "clock"],
+        "properties": {
+          "id": { "enum": ["prep", "service", "threshold", "waves", "dawn", "report"] },
+          "startSec": { "type": "integer", "minimum": 0 },
+          "clock": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" }
+        }
+      }
+    },
+    "waves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["atSec", "pool", "count"],
+        "properties": {
+          "atSec": { "type": "integer", "minimum": 0 },
+          "pool": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^A-[0-9]{2}$" } },
+          "count": { "type": "integer", "minimum": 1, "maximum": 6 },
+          "entryPoints": {
+            "type": "array",
+            "items": { "enum": ["window_c1", "window_c2", "door", "back_door", "street", "radio", "camera"] }
+          }
+        }
+      }
+    },
+    "economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rentDue", "normalCustomerCount", "deliveryCount", "quietNightBonus"],
+      "properties": {
+        "rentDue": { "type": "integer", "minimum": 0 },
+        "normalCustomerCount": { "type": "integer", "minimum": 0 },
+        "deliveryCount": { "type": "integer", "minimum": 0 },
+        "quietNightBonus": { "type": "integer", "minimum": 0 },
+        "anomalyProofBonus": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tensionBudget", "jumpscareAllowance", "minGapBetweenEventsSec", "clueVisibility"],
+      "properties": {
+        "tensionBudget": { "type": "number", "minimum": 0 },
+        "jumpscareAllowance": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "minGapBetweenEventsSec": { "type": "integer", "minimum": 30 },
+        "clueVisibility": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "contentVersion": "1.0.0",
+  "shifts": [
+    {
+      "shift": 1,
+      "durationSec": 900,
+      "phases": [
+        { "id": "prep", "startSec": 0, "clock": "23:00" },
+        { "id": "service", "startSec": 90, "clock": "23:00" },
+        { "id": "threshold", "startSec": 400, "clock": "03:00" },
+        { "id": "waves", "startSec": 420, "clock": "03:00" },
+        { "id": "dawn", "startSec": 840, "clock": "05:30" },
+        { "id": "report", "startSec": 880, "clock": "06:00" }
+      ],
+      "waves": [
+        { "atSec": 450, "pool": ["A-01"], "count": 1, "entryPoints": ["window_c1"] },
+        { "atSec": 600, "pool": ["A-02"], "count": 1, "entryPoints": ["window_c2", "door"] },
+        { "atSec": 740, "pool": ["A-01", "A-02"], "count": 1, "entryPoints": ["door", "window_c1"] }
+      ],
+      "economy": {
+        "rentDue": 0,
+        "normalCustomerCount": 14,
+        "deliveryCount": 4,
+        "quietNightBonus": 150,
+        "anomalyProofBonus": 25
+      },
+      "tension": {
+        "tensionBudget": 22,
+        "jumpscareAllowance": 2,
+        "minGapBetweenEventsSec": 90,
+        "clueVisibility": 1.0
+      }
+    },
+    {
+      "shift": 3,
+      "durationSec": 960,
+      "phases": [
+        { "id": "prep", "startSec": 0, "clock": "23:00" },
+        { "id": "service", "startSec": 90, "clock": "23:00" },
+        { "id": "threshold", "startSec": 430, "clock": "03:00" },
+        { "id": "waves", "startSec": 450, "clock": "03:00" },
+        { "id": "dawn", "startSec": 900, "clock": "05:30" },
+        { "id": "report", "startSec": 940, "clock": "06:00" }
+      ],
+      "waves": [
+        { "atSec": 470, "pool": ["A-01", "A-02", "A-03"], "count": 1, "entryPoints": ["door", "window_c1"] },
+        { "atSec": 560, "pool": ["A-03", "A-04"], "count": 1, "entryPoints": ["window_c2", "camera"] },
+        { "atSec": 660, "pool": ["A-01", "A-04"], "count": 2, "entryPoints": ["window_c1", "window_c2"] },
+        { "atSec": 780, "pool": ["A-03", "A-04"], "count": 1, "entryPoints": ["door", "window_c2"] },
+        { "atSec": 880, "pool": ["A-01", "A-02", "A-03", "A-04"], "count": 2, "entryPoints": ["door", "window_c1", "window_c2"] }
+      ],
+      "economy": {
+        "rentDue": 600,
+        "normalCustomerCount": 18,
+        "deliveryCount": 6,
+        "quietNightBonus": 150,
+        "anomalyProofBonus": 25
+      },
+      "tension": {
+        "tensionBudget": 38,
+        "jumpscareAllowance": 2,
+        "minGapBetweenEventsSec": 90,
+        "clueVisibility": 0.7
+      }
+    }
+  ]
+}

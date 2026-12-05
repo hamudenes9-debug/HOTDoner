@@ -1,0 +1,138 @@
+{
+  "contentVersion": "1.0.0",
+  "anomalies": [
+    {
+      "id": "A-01",
+      "name": { "tr": "Durağan", "en": "The Still" },
+      "class": "basic",
+      "shells": ["human", "cat"],
+      "behavior": {
+        "type": "still",
+        "params": { "approachSpeedMps": 0.4, "breath": false, "blink": false }
+      },
+      "clues": [
+        { "channel": "shadow", "weight": 3, "readableInLight": true, "description": { "tr": "Gölgesi nefesle inip kalkmıyor.", "en": "Its shadow does not breathe." } },
+        { "channel": "reflection", "weight": 3, "readableInLight": true, "description": { "tr": "Vitrin camında yansıması yok.", "en": "No reflection in the window glass." } },
+        { "channel": "sound", "weight": 2, "readableInLight": false, "description": { "tr": "Konuşurken nefes almıyor.", "en": "It does not breathe while speaking." } }
+      ],
+      "answerWindowMs": 8000,
+      "attackDelayMs": 4000,
+      "counter": { "id": "light_face", "description": { "tr": "Işığı 3 sn yüzüne tut.", "en": "Hold light on its face for 3s." } },
+      "penalty": { "kind": "composure", "composureLoss": 40, "detail": { "tr": "6 sn kontrol kaybı.", "en": "6s loss of control." } },
+      "unlockShift": 1,
+      "spawnWeight": { "1": 10, "3": 8, "5": 6 },
+      "notebook": { "page": "01", "quote": { "tr": "Nefes almayan müşteriye servis yapma. Gölgesine bak.", "en": "Don't serve a customer who doesn't breathe. Watch the shadow." } }
+    },
+    {
+      "id": "A-02",
+      "name": { "tr": "Tıklatan", "en": "The Knocker" },
+      "class": "basic",
+      "shells": ["hands", "none"],
+      "behavior": {
+        "type": "knocker",
+        "params": { "minIntervalSec": 20, "maxIntervalSec": 90, "patternMin": 2, "patternMax": 6 }
+      },
+      "clues": [
+        { "channel": "rhythm", "weight": 3, "readableInLight": true, "description": { "tr": "Desen 4'lü veya düzensiz gruplarda.", "en": "Pattern comes in groups of four or irregular." } },
+        { "channel": "shadow", "weight": 2, "readableInLight": true, "description": { "tr": "Gölge, sesten 0.2 sn önce hareket ediyor.", "en": "Shadow moves 0.2s before the sound." } },
+        { "channel": "sound", "weight": 1, "readableInLight": false, "description": { "tr": "Ses camdan değil, içeriden geliyor.", "en": "Sound comes from inside, not the glass." } }
+      ],
+      "answerWindowMs": 5000,
+      "attackDelayMs": 4500,
+      "counter": { "id": "correct_pattern", "description": { "tr": "Doğru desenle cevap ver veya kepengi indir.", "en": "Answer with the correct pattern or drop the shutter." } },
+      "penalty": { "kind": "shutter_damage", "composureLoss": 15, "detail": { "tr": "3 yanlış cevap kepengi kırar.", "en": "3 wrong answers break the shutter." } },
+      "unlockShift": 1,
+      "spawnWeight": { "1": 9, "3": 7, "5": 5 },
+      "notebook": { "page": "02", "quote": { "tr": "Kapıyı çalan herkes içeri girmek istemez.", "en": "Not everyone who knocks wants in." } }
+    },
+    {
+      "id": "A-03",
+      "name": { "tr": "Taklitçi", "en": "The Mimic" },
+      "class": "core",
+      "shells": ["human", "mimic_role"],
+      "behavior": {
+        "type": "mimic",
+        "params": { "repeatsOrderTwice": true, "patience": "infinite", "revealOnServeMs": 4000 }
+      },
+      "clues": [
+        { "channel": "shadow", "weight": 2, "readableInLight": true, "description": { "tr": "Gölgesi tezgahın gölgesiyle birleşmiyor.", "en": "Its shadow won't merge with the counter's." } },
+        { "channel": "touch", "weight": 3, "readableInLight": true, "description": { "tr": "Uzattığı banknot buz gibi / altı parmak.", "en": "The note is ice-cold / six fingers." } },
+        { "channel": "sound", "weight": 2, "readableInLight": false, "description": { "tr": "Siparişi birebir iki kez tekrar ediyor.", "en": "Repeats the order word for word, twice." } },
+        { "channel": "reflection", "weight": 3, "readableInLight": true, "description": { "tr": "Bıçaktaki yansıması kapıya bakıyor.", "en": "Its reflection on the knife looks at the door." } }
+      ],
+      "answerWindowMs": 12000,
+      "attackDelayMs": 4000,
+      "counter": { "id": "no_entry", "description": { "tr": "3 kanıt işaretle, 'kapalıyız' de.", "en": "Mark 3 clues, say 'we're closed'." } },
+      "penalty": { "kind": "composure", "composureLoss": 50, "detail": { "tr": "Servis edilirse tezgahın üstünden atlar.", "en": "If served, it vaults the counter." } },
+      "unlockShift": 2,
+      "spawnWeight": { "2": 8, "4": 10, "6": 12 },
+      "notebook": { "page": "03", "quote": { "tr": "İyi bir müşteri siparişini bir kez söyler.", "en": "A good customer orders once." } }
+    },
+    {
+      "id": "A-04",
+      "name": { "tr": "Kayan", "en": "The Shifter" },
+      "class": "advanced",
+      "shells": ["human", "silhouette"],
+      "behavior": {
+        "type": "shifter",
+        "params": { "formPerCamera": true, "neverRepeatFormOnTwoCameras": true }
+      },
+      "clues": [
+        { "channel": "camera", "weight": 3, "readableInLight": true, "description": { "tr": "İki kamerada farklı form.", "en": "Different form on each camera." } },
+        { "channel": "shadow", "weight": 2, "readableInLight": true, "description": { "tr": "Gölgesi kameradaki formuyla uyuşmuyor.", "en": "Shadow disagrees with the camera form." } },
+        { "channel": "sensor", "weight": 1, "readableInLight": false, "description": { "tr": "Sensör iki noktada aynı anda tetikleniyor.", "en": "Sensor trips in two places at once." } }
+      ],
+      "answerWindowMs": 15000,
+      "attackDelayMs": 8000,
+      "counter": { "id": "all_lights", "description": { "tr": "Tüm ışıkları aç + iki kamerayla doğrula.", "en": "Turn on all lights + confirm with two cameras." } },
+      "penalty": { "kind": "intrusion", "composureLoss": 35, "detail": { "tr": "İçeri girerse bir ekip arkadaşı gibi görünür.", "en": "If it enters, it looks like a teammate." } },
+      "unlockShift": 3,
+      "spawnWeight": { "3": 4, "4": 6, "6": 7 },
+      "notebook": { "page": "04", "quote": { "tr": "Bir kamerada gördüğün, diğerinde gördüğün değildir.", "en": "What one camera shows is not what the other shows." } }
+    },
+    {
+      "id": "A-05",
+      "name": { "tr": "Ses", "en": "The Echo" },
+      "class": "advanced",
+      "shells": ["none", "silhouette"],
+      "behavior": {
+        "type": "echo",
+        "params": { "mimicsRole": "courier", "channel": 1, "forcedSwitchChannel": 2 }
+      },
+      "clues": [
+        { "channel": "sound", "weight": 3, "readableInLight": false, "description": { "tr": "Dalga formu ters sarım / nefes yok.", "en": "Waveform is reversed / no breathing." } },
+        { "channel": "rhythm", "weight": 2, "readableInLight": false, "description": { "tr": "Ritmi gerçek kişinin 0.3 sn gerisinde.", "en": "Rhythm lags the real person by 0.3s." } },
+        { "channel": "sound", "weight": 3, "readableInLight": true, "description": { "tr": "Gece kelimesini bilmiyor.", "en": "Does not know the night word." } }
+      ],
+      "answerWindowMs": 20000,
+      "attackDelayMs": 10000,
+      "counter": { "id": "radio_word", "description": { "tr": "Gece kelimesini sor, yanlışsa kanal 2'ye geç.", "en": "Ask the night word; if wrong, switch to channel 2." } },
+      "penalty": { "kind": "composure", "composureLoss": 35, "detail": { "tr": "Kurye yanlış kapıya gider.", "en": "Courier goes to the wrong door." } },
+      "unlockShift": 4,
+      "spawnWeight": { "4": 3, "5": 5, "6": 6 },
+      "notebook": { "page": "05", "quote": { "tr": "Telsizde sesin kim olduğunu bilmiyorsan cevap verme.", "en": "If you don't know whose voice it is, don't answer." } }
+    },
+    {
+      "id": "A-06",
+      "name": { "tr": "Sürü", "en": "The Crowd" },
+      "class": "advanced",
+      "shells": ["silhouette"],
+      "behavior": {
+        "type": "crowd",
+        "params": { "minCount": 5, "maxCount": 7, "speakerCount": 1, "speedUpWhenDark": true }
+      },
+      "clues": [
+        { "channel": "shadow", "weight": 3, "readableInLight": true, "description": { "tr": "Gölge sayısı kişi sayısından fazla.", "en": "More shadows than people." } },
+        { "channel": "sound", "weight": 2, "readableInLight": false, "description": { "tr": "Ayak sesi sayısı uyuşmuyor.", "en": "Footstep count doesn't match." } },
+        { "channel": "camera", "weight": 2, "readableInLight": true, "description": { "tr": "Termal kamerada tek kütle.", "en": "One mass on thermal." } }
+      ],
+      "answerWindowMs": 25000,
+      "attackDelayMs": 12000,
+      "counter": { "id": "no_entry", "description": { "tr": "Kapıyı hiç açma, ışık açık, kuryeyi bekle.", "en": "Never open the door, keep lights on, wait for the courier." } },
+      "penalty": { "kind": "reputation", "composureLoss": 25, "detail": { "tr": "Kasa boşalır, aşçı 60 sn hareket edemez.", "en": "Till empties, chef frozen 60s." } },
+      "unlockShift": 4,
+      "spawnWeight": { "4": 3, "5": 4, "6": 5 },
+      "notebook": { "page": "06", "quote": { "tr": "Kalabalık geldiğinde ışığı aç. Ama ışığın açık olduğunu öğrenir.", "en": "Turn the light on when the crowd comes. But it learns the light is on." } }
+    }
+  ]
+}
