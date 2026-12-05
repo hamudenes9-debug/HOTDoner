@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>HOTDoner — Night Shift</title>
+<style>
+  :root{--cream:#f1ead9;--muted:#a8aa9d;--amber:#f5ad55;--red:#ec675c;--green:#a8ca9b;--panel:rgba(15,20,22,.88);--line:rgba(238,231,212,.15)}
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101719;color:var(--cream);font-family:'Space Grotesk',sans-serif}
+  #app{position:fixed;inset:0;background:radial-gradient(ellipse at 56% 37%,#344042 0%,#182326 52%,#101719 100%)}
+  canvas{display:block;width:100%;height:100%;outline:none}
+  .grain{pointer-events:none;position:absolute;inset:0;opacity:.075;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+  .vignette{pointer-events:none;position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,transparent 43%,rgba(4,8,9,.55) 100%)}
+  .topbar{position:absolute;z-index:4;left:26px;right:26px;top:20px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+  .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:38px;height:38px;border:1px solid rgba(245,173,85,.6);display:grid;place-items:center;color:var(--amber);font-size:18px;transform:rotate(45deg);background:rgba(10,14,15,.7)}.brand-mark span{transform:rotate(-45deg)}
+  .brand-name{font-weight:700;letter-spacing:.14em;font-size:13px}.brand-sub{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.16em;margin-top:4px}
+  .top-right{display:flex;gap:10px;align-items:center}.status{border:1px solid var(--line);background:rgba(13,18,19,.78);padding:9px 12px;font:10px 'DM Mono',monospace;letter-spacing:.1em;color:#d8d4c7;display:flex;align-items:center;gap:8px}.dot{width:6px;height:6px;border-radius:100%;background:var(--green);box-shadow:0 0 10px currentColor}.dot.red{background:var(--red);color:var(--red)}
+  .clock-card{position:absolute;z-index:4;top:84px;left:26px;min-width:170px;background:var(--panel);border:1px solid var(--line);padding:13px 16px;box-shadow:0 15px 40px #0003}.eyebrow{font:9px 'DM Mono',monospace;letter-spacing:.19em;color:var(--muted);text-transform:uppercase}.clock{font:29px 'DM Mono',monospace;letter-spacing:.05em;margin-top:5px;color:#f5eedf}.clock small{font-size:11px;color:var(--muted);margin-left:6px}.shiftline{display:flex;justify-content:space-between;margin-top:9px;font:9px 'DM Mono',monospace;color:var(--muted)}.progress{height:2px;background:#364143;margin-top:8px}.progress i{display:block;height:100%;width:58%;background:var(--amber);transition:width .5s}
+  .mission{position:absolute;z-index:4;left:26px;bottom:28px;width:270px;padding:16px 17px;background:linear-gradient(135deg,rgba(17,23,24,.94),rgba(17,23,24,.73));border-left:2px solid var(--amber);box-shadow:0 12px 30px #0003}.mission-head{display:flex;align-items:center;justify-content:space-between}.mission-title{font-size:12px;font-weight:600;letter-spacing:.05em}.tag{font:9px 'DM Mono',monospace;color:var(--amber);border:1px solid rgba(245,173,85,.3);padding:4px 6px}.mission p{font-size:11px;line-height:1.55;color:#b6b8ad;margin:10px 0 12px}.objective{display:flex;align-items:center;gap:8px;font:10px 'DM Mono',monospace;color:#d9d5c8}.check{border:1px solid #728073;width:13px;height:13px;display:grid;place-items:center;color:var(--green);font-size:9px}.objective.pending .check{border-color:#a27443;color:var(--amber)}
+  .role-panel{position:absolute;z-index:4;right:26px;top:84px;width:245px;background:var(--panel);border:1px solid var(--line);padding:14px;box-shadow:0 15px 40px #0003}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.panel-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}.panel-code{font:9px 'DM Mono',monospace;color:#78817e}.role-list{display:grid;gap:6px}.role-btn{font:11px 'Space Grotesk',sans-serif;color:#d6d4c9;text-align:left;display:flex;align-items:center;gap:10px;width:100%;padding:9px 9px;border:1px solid transparent;background:#ffffff06;cursor:pointer;transition:.18s}.role-btn:hover{background:#ffffff0d;border-color:#ffffff18}.role-btn.active{background:rgba(245,173,85,.1);border-color:rgba(245,173,85,.4);color:#ffe1b5}.role-icon{height:25px;width:25px;border:1px solid #ffffff22;display:grid;place-items:center;color:var(--amber);font-size:13px}.role-desc{display:block;font-size:9px;color:#909890;margin-top:2px}.role-key{margin-left:auto;font:9px 'DM Mono',monospace;color:#777f7e}
+  .role-tip{margin-top:12px;border-top:1px solid var(--line);padding-top:11px;color:#969e97;font-size:10px;line-height:1.5}.role-tip b{color:#e6dfcc;font-weight:500}
+  .actionbar{position:absolute;z-index:4;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:rgba(13,18,19,.9);border:1px solid var(--line);box-shadow:0 12px 34px #0004}
+  button{font-family:inherit}.action{min-width:112px;display:flex;align-items:center;gap:9px;text-align:left;background:#ffffff08;border:1px solid transparent;color:#ddd8ca;padding:9px 11px;cursor:pointer;transition:.2s}.action:hover{background:#ffffff12;border-color:#ffffff22}.action.primary{border-color:rgba(245,173,85,.34);background:rgba(245,173,85,.09)}.action .ico{font-size:15px;color:var(--amber)}.action strong{display:block;font-size:10px;font-weight:600}.action small{display:block;color:#89918b;font:8px 'DM Mono',monospace;margin-top:3px;letter-spacing:.04em}.key{margin-left:auto;color:#767f7b;font:9px 'DM Mono',monospace;border:1px solid #ffffff1b;padding:3px 5px}
+  .sound-btn{position:absolute;z-index:5;right:26px;bottom:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);width:40px;height:40px;cursor:pointer;font-size:15px}
+  .toast{position:absolute;z-index:7;left:50%;top:23%;transform:translate(-50%,-8px);background:rgba(14,18,19,.95);border:1px solid rgba(236,103,92,.55);padding:12px 18px;display:flex;gap:11px;align-items:center;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 0 30px #0007}.toast.show{opacity:1;transform:translate(-50%,0)}.toast .alert-icon{color:var(--red);font-size:17px}.toast-text{font:10px 'DM Mono',monospace;letter-spacing:.08em;color:#f2e4d8}.toast small{display:block;font-size:9px;color:#a49a8c;margin-top:4px;letter-spacing:0}
+  .cam-overlay{position:absolute;z-index:3;inset:0;pointer-events:none;opacity:0;transition:.3s;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(190,220,190,.04) 4px 5px)}.cam-overlay.on{opacity:1}.cam-label{position:absolute;top:118px;right:290px;border:1px solid rgba(162,213,157,.35);background:#09120eb8;padding:7px 10px;color:#b1d7a9;font:9px 'DM Mono',monospace;letter-spacing:.12em;opacity:0;z-index:4;transition:.3s}.cam-label.on{opacity:1}
+  .help{position:absolute;z-index:4;right:26px;bottom:82px;font:9px 'DM Mono',monospace;color:#747d79;letter-spacing:.05em}.notice{position:absolute;z-index:4;left:50%;top:82px;transform:translateX(-50%);font:9px 'DM Mono',monospace;color:#87918b;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap}
+  @media(max-width:800px){.role-panel{right:12px;top:74px;width:205px}.clock-card{left:12px;top:74px;min-width:145px}.topbar{left:12px;right:12px;top:12px}.mission{left:12px;bottom:78px;width:220px}.actionbar{bottom:12px;left:auto;right:60px;transform:none;gap:4px;padding:5px}.action{min-width:unset;padding:8px}.action small,.key{display:none}.action strong{font-size:9px}.sound-btn{right:12px;bottom:12px}.help{display:none}.notice{top:60px}}
+  @media(max-width:560px){.brand-sub{display:none}.top-right .status:nth-child(2){display:none}.role-panel{top:auto;bottom:150px;right:10px;width:180px;padding:9px}.role-btn{padding:6px}.role-tip{display:none}.clock-card{top:68px}.mission{bottom:150px;width:180px;padding:11px}.mission p{font-size:9px;margin:6px 0}.actionbar{left:10px;right:10px;bottom:10px;justify-content:center}.action{flex:1;justify-content:center;gap:5px}.notice{display:none}}
+</style>
+<script type="importmap">
+ {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="app">
+ <div class="grain"></div><div class="vignette"></div>
+ <div class="topbar">
+  <div class="brand"><div class="brand-mark"><span>✦</span></div><div><div class="brand-name">HOTDONER</div><div class="brand-sub">GECE VARDİYASI · İSTANBUL</div></div></div>
+  <div class="top-right"><div class="status"><i class="dot"></i> 3 KİŞİ ÇEVRİMİÇİ</div><div class="status"><i class="dot red"></i> DIŞARIDA SİNYAL YOK</div></div>
+ </div>
+ <div class="notice" id="phaseNotice">sakin saatler · ocağı sıcak tut</div>
+ <div class="clock-card"><div class="eyebrow">VARDİYA SAATİ</div><div class="clock" id="clock">02:58<small>AM</small></div><div class="shiftline"><span id="phaseLabel">GEÇ VARDİYA</span><span>VARDİYA 07</span></div><div class="progress"><i id="shiftProgress"></i></div></div>
+ <div class="role-panel"><div class="panel-head"><div class="panel-title">Ekip istasyonu</div><div class="panel-code">F1—F3</div></div><div class="role-list">
+   <button class="role-btn active" data-role="cook"><span class="role-icon">♨</span><span><b>Aşçı</b><span class="role-desc">Sipariş hazırla · camı izle</span></span><span class="role-key">F1</span></button>
+   <button class="role-btn" data-role="security"><span class="role-icon">⌗</span><span><b>Güvenlik</b><span class="role-desc">Kameralar · kapılar · kepenk</span></span><span class="role-key">F2</span></button>
+   <button class="role-btn" data-role="courier"><span class="role-icon">↗</span><span><b>Kurye</b><span class="role-desc">Teslimat · sokakta gözün olsun</span></span><span class="role-key">F3</span></button>
+  </div><div class="role-tip" id="roleTip"><b>Aşçı:</b> Fişte çok acı yazıyor. Müşteri hiçbir şey söylemiyor.</div></div>
+ <div class="mission"><div class="mission-head"><div class="mission-title">Bu gecenin listesi</div><span class="tag">03:00 AM</span></div><p id="missionCopy">Sokak neredeyse boş. Son siparişi hazırla ve ön kepengi hazır tut.</p><div class="objective"><span class="check">✓</span><span>Ocağı açık tut</span></div><div class="objective pending" id="orderObjective"><span class="check">·</span><span id="orderStatus">031 numaralı siparişi hazırla</span></div></div>
+ <div class="actionbar">
+   <button class="action primary" id="inspectBtn"><span class="ico">⌕</span><span><strong>Camı incele</strong><small>DIŞARIYI KONTROL ET</small></span><span class="key">E</span></button>
+   <button class="action" id="orderBtn"><span class="ico">▤</span><span><strong id="orderButtonText">Siparişi hazırla</strong><small>SİPARİŞ #031</small></span><span class="key">F</span></button>
+   <button class="action" id="shutterBtn"><span class="ico">▥</span><span><strong>Kepengi indir</strong><small>ÖN GİRİŞ</small></span><span class="key">R</span></button>
+ </div>
+ <button class="sound-btn" id="soundBtn" title="Toggle ambience">♫</button><div class="help">WASD HAREKET · E İNCELE · F ETKİLEŞİM · R KEPENK</div>
+ <div class="toast" id="toast"><span class="alert-icon">◉</span><div class="toast-text"><span id="toastMain">CAMA ÜÇ KEZ TIKLADI</span><small id="toastSub">KAMERA 01 · ÖN CAM · 03:00 AM</small></div></div>
+ <div class="cam-overlay" id="camOverlay"></div><div class="cam-label" id="camLabel">KAMERA 01 · ÖN CAM</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const app=document.querySelector('#app');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x172124); scene.fog=new THREE.FogExp2(0x172124,.035);
+const camera=new THREE.PerspectiveCamera(37,innerWidth/innerHeight,.1,100); camera.position.set(0,12.8,19.5); camera.lookAt(.3,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; app.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9caeb4,0x171614,2.0));
+const moon=new THREE.DirectionalLight(0x7894a0,2.3);moon.position.set(8,12,-8);scene.add(moon);
+const warm=new THREE.PointLight(0xffa84e,70,15,2);warm.position.set(-2,4,0);scene.add(warm);
+const redLight=new THREE.PointLight(0xc64c39,26,7,2);redLight.position.set(2,2,0);scene.add(redLight);
+const floorMat=(color,rough=.88)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const box=(name,x,y,z,sx,sy,sz,color,opts={})=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),floorMat(color,opts.rough??.8));m.name=name;m.position.set(x,y,z);m.castShadow=opts.cast??true;m.receiveShadow=true;scene.add(m);return m};
+const cyl=(name,x,y,z,r1,r2,h,color,segments=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),floorMat(color));m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m};
+// Ground, tiles and the cold street
+box('ground',0,-.45,-1,21,.5,17,0x242b2a,{cast:false});
+const tileMat=[0x464744,0x4b4a44,0x414542,0x515047];
+for(let x=-5;x<5;x++)for(let z=-3;z<4;z++){
+ const t=box('tile',x+.5,-.18,z+.5,.97,.08,.97,tileMat[(x*7+z*11+100)%4],{cast:false});
+}
+// Sidewalk / road outside the storefront
+box('sidewalk',4.8,-.17,-5.1,10,.18,3.0,0x4a4b45,{cast:false});
+box('street',5,-.28,-9.5,18,.12,7.5,0x151d20,{cast:false});
+for(let i=0;i<6;i++){box('road marking',1.3+i*2.2,-.205,-9.4,1.1,.015,.09,0x625e4e,{cast:false});}
+// Back and side walls
+box('back wall',0,2.1,4.1,11,.45,.35,0x3d3730);box('back plaster',0,3.55,4.14,11,2.6,.12,0x665446);
+box('left wall',-5.35,2.05,0,.3,.45,8.4,0x332f2a);box('left plaster',-5.35,3.55,0,.12,2.6,8.4,0x584a3d);
+box('right wall',5.35,2.05,0,.3,.45,8.4,0x332f2a);box('right plaster',5.35,3.55,0,.12,2.6,8.4,0x51463a);
+// Front window frames / storefront supports
+box('front sill',-.85,.4,-4.18,7.6,.25,.28,0x6a4934);box('window lintel',-.85,3.25,-4.18,7.6,.22,.25,0x5a4132);
+for(const x of [-4.55,-2.8,-.85,1.1,2.85])box('window mullion',x,1.85,-4.17,.12,2.7,.2,0x4a392e);
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x547177,roughness:.15,metalness:.12,transparent:true,opacity:.17,side:THREE.DoubleSide});
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(7.55,2.62),glassMat);glass.name='front window';glass.position.set(-.85,1.84,-4.2);scene.add(glass);
+// Door and handle
+box('door frame',3.55,1.5,-4.1,1.25,3.1,.25,0x4a382d);box('door panel',3.55,1.45,-4.23,1.03,2.8,.12,0x43382f);box('door glass',3.55,2.1,-4.31,.8,1.05,.035,0x314344);cyl('door handle',3.91,1.4,-4.34,.055,.055,.13,0xc18d4c,8).rotation.z=Math.PI/2;
+// Counter / kitchen pass
+box('counter body',-.65,.65,-1.72,5.5,1.25,.9,0x5b3b2b);box('counter top',-.65,1.32,-1.72,5.68,.15,1.05,0x9c7047);box('counter edge',-.65,1.42,-1.72,5.7,.06,1.08,0xc18b51);
+// Front counter details
+for(let i=0;i<3;i++){box('cabinet inset',-2.25+i*1.62,.68,-1.245,1.1,.72,.035,0x493126);box('cabinet trim',-2.25+i*1.62,.68,-1.22,.035,.72,.025,0x745038);}
+// Doner spit, base and meat stack
+box('grill base',-3.65,.85,1.18,1.3,1.45,1.1,0x282b29);box('grill face',-3.65,.92,.59,1.0,.8,.08,0x5b605b);cyl('vertical spit',-3.65,1.98,1.02,.09,.09,2.35,0xaaa28a,10);
+const meat=cyl('doner stack',-3.65,2.05,1.02,.47,.38,1.42,0x9c4f2c,9);meat.rotation.z=.08;
+for(let i=0;i<5;i++){const piece=cyl('roasted layers',-3.65,1.52+i*.21,1.02,.48-i*.025,.46-i*.02,.12,i%2?0xb15c31:0x874326,9);piece.rotation.z=(i-2)*.035;}
+box('heat glow',-3.65,1.2,.49,.85,.06,.06,0xef7840);
+// Work surfaces, bread tray and ingredient bowls
+box('prep table',-.15,.75,1.75,2.4,1.2,.85,0x63452f);box('prep top',-.15,1.39,1.75,2.55,.13,1.0,0xb58755);
+for(let i=0;i<3;i++){cyl('ingredient bowl',-.85+i*.68,1.54,1.75,.25,.22,.12,[0xd1a64d,0x7f9949,0x9b493a][i],16);}
+box('bread tray',1.55,1.47,1.35,.9,.13,.58,0x937147);for(let i=0;i<3;i++){const loaf=cyl('bread',1.28+i*.26,1.62,1.35,.12,.12,.48,0xd6a35f,10);loaf.rotation.x=Math.PI/2;}
+// Shelves / back kitchen
+for(let y of [1.5,2.45]){box('wall shelf',-.55,y,3.65,3.9,.12,.55,0x67452f);for(let i=0;i<5;i++){cyl('jar',-2.1+i*.75,y+.27,3.53,.16,.16,.42,[0x8a5140,0x697451,0xc08b45,0x8a5140,0x66777b][i],10);}}
+// menu board
+box('menu board',1.4,3.25,3.99,2.4,1.18,.12,0x252522);box('menu frame top',1.4,3.87,3.91,2.5,.07,.08,0xb37742);
+// chunky writing strips
+for(let i=0;i<4;i++)box('menu text',.58,3.62-i*.22,3.91,.55+(i%2)*.28,.035,.025,i===0?0xf0b15a:0xddd1af,{cast:false});
+// Ceiling lamp fixtures
+for(const x of [-3.2,0,3.1]){cyl('lamp shade',x,4.62,-.1,.36,.48,.22,0x302d28,12);const l=new THREE.PointLight(0xffc77c,x===0?42:28,8,2);l.position.set(x,4.25,-.1);scene.add(l);}
+// Neon Turkish sign
+box('sign backing',-.6,3.12,-4.08,2.25,.55,.09,0x24201d);const signMat=new THREE.MeshStandardMaterial({color:0xffb75b,emissive:0xc95122,emissiveIntensity:1.8});
+const sign=new THREE.Mesh(new THREE.BoxGeometry(1.8,.055,.04),signMat);sign.position.set(-.6,3.12,-4.16);scene.add(sign);
+// Exterior street props
+for(let i=0;i<4;i++){const x=4+i*2.8;box('building',x,2.1,-12.4,2.5,4.6,1.3,[0x273036,0x303437,0x242c31,0x343338][i]);for(let j=0;j<3;j++){const w=box('dark window',x-0.65+j*.6,2.3,-11.72,.25,.65,.025,0x405257,{cast:false});}}
+// Street lamp with pools of cold light
+cyl('street lamp pole',7.4,2.55,-6.4,.07,.09,5.2,0x3b4140,8);box('street lamp arm',7.05,5.05,-6.4,.85,.08,.08,0x3b4140);const lampGlow=new THREE.PointLight(0xa9c2c0,44,10,2);lampGlow.position.set(6.7,4.55,-6.4);scene.add(lampGlow);box('lamp head',6.7,4.55,-6.4,.5,.13,.22,0xb5ad8c);
+// Dustbins and crates
+box('crate',4.3,.35,-3.9,.8,.65,.75,0x524335);box('crate lid',4.3,.71,-3.9,.86,.09,.81,0x745b3e);cyl('bin',9.1,.62,-3.7,.42,.42,1.2,0x303c3d,12);cyl('bin lid',9.1,1.25,-3.7,.46,.46,.1,0x59615b,12);
+// Güvenlik monitor, poster and wall details
+box('monitor',4.4,2.45,3.8,1.2,.82,.16,0x171d1d);box('screen',4.4,2.48,3.7,.98,.56,.03,0x638078);box('monitor stand',4.4,1.93,3.8,.15,.2,.15,0x333432);
+for(let i=0;i<3;i++){box('monitor scanline',4.4,2.31+i*.12,3.675,.82,.015,.012,0xabc3a2,{cast:false});}
+// The anomaly: hidden at first, a too-tall motionless figure beyond the glass
+const anomaly=new THREE.Group();anomaly.name='anomaly';anomaly.position.set(-1.05,0,-5.68);scene.add(anomaly);
+const shadowMat=new THREE.MeshStandardMaterial({color:0x101517,roughness:1});
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.33,.85,4,7),shadowMat);torso.position.y=1.15;torso.scale.set(.82,1.4,.56);anomaly.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.24,8,7),new THREE.MeshStandardMaterial({color:0x111619,roughness:1}));head.position.set(.03,2.3,0);head.scale.set(.72,1.35,.68);anomaly.add(head);
+for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,1.15,7),shadowMat);arm.position.set(side*.39,1.2,.02);arm.rotation.z=side*-.13;anomaly.add(arm);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,.95,7),shadowMat);leg.position.set(side*.18,.43,0);anomaly.add(leg);}
+const eyeMat=new THREE.MeshBasicMaterial({color:0xb7c2ad});for(const x of [-.075,.075]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,5,5),eyeMat);eye.position.set(x,2.32,.16);anomaly.add(eye);}
+anomaly.visible=false;
+// Stylized tap ring, hidden until event
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.025,6,28),new THREE.MeshBasicMaterial({color:0xe8bb75,transparent:true,opacity:.8}));ring.position.set(-1.05,1.88,-4.15);ring.visible=false;scene.add(ring);
+// Door shutter slats
+const shutter=new THREE.Group();scene.add(shutter);shutter.position.set(-.8,3.15,-4.02);
+for(let i=0;i<12;i++){const slat=new THREE.Mesh(new THREE.BoxGeometry(7.3,.12,.1),floorMat(0x66645b));slat.position.y=-i*.13;slat.name='shutter slat';shutter.add(slat);}
+shutter.visible=false;
+// Camera target and interactive raycaster
+const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();
+const cameraHome={pos:camera.position.clone(),target:new THREE.Vector3(.3,0,0)};let cameraMode=false;let role='cook',shutterDown=false,orderReady=false,anomalyActive=false,anomalyResolved=false,nightSeconds=2*3600+58*60,elapsed=0,toastTimer=0,soundOn=false,audioCtx=null;
+const roleTips={cook:'<b>Aşçı:</b> Fişte çok acı yazıyor. Müşteri hiçbir şey söylemiyor.',security:'<b>Güvenlik:</b> Cam 01 is clean. Cam 03 has been snowing all night.',courier:'<b>Kurye:</b> The delivery is still inside. The street can wait.'};
+function toast(main,sub='KAMERA 01 · ÖN CAM · 03:00 AM'){document.querySelector('#toastMain').textContent=main;document.querySelector('#toastSub').textContent=sub;const el=document.querySelector('#toast');el.classList.add('show');toastTimer=4.2;}
+function setRole(r){role=r;document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('active',b.dataset.role===r));document.querySelector('#roleTip').innerHTML=roleTips[r];if(r==='security'){setCamera(true)}else if(cameraMode)setCamera(false);if(r==='courier')toast('TESLİMAT HAZIR','PAKET TEZGAHTA · SOKAK GÖRÜŞÜ: DÜŞÜK');}
+function setCamera(on){cameraMode=on;document.querySelector('#camOverlay').classList.toggle('on',on);document.querySelector('#camLabel').classList.toggle('on',on);if(on){camera.position.set(-.1,5.6,-.6);camera.lookAt(-1.0,1,-5.2)}else{camera.position.copy(cameraHome.pos);camera.lookAt(cameraHome.target);}}
+function ping(){if(soundOn&&audioCtx){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(680,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(420,audioCtx.currentTime+.23);g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.28);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.3);}}
+function inspect(){if(anomalyActive&&!anomalyResolved){anomalyResolved=true;ring.visible=false;toast('TIKLAMA KESİLDİ','SİLUET HÂLÂ ORADA. HİÇ HAREKET ETMİYOR.');ping();}else if(!anomalyActive){toast('SOKAK BOŞ','HAREKET ALGILANMADI · KAMERALARI KONTROL ET');}else{toast('CAMA YAKLAŞMA','KEPENGİ KAPALI TUT');}}
+function toggleShutter(){shutterDown=!shutterDown;shutter.visible=shutterDown;document.querySelector('#shutterBtn strong').textContent=shutterDown?'Kepengi kaldır':'Kepengi indir';if(shutterDown){toast('ÖN KEPENK KAPATILDI','KAMERA 01 · GÖRÜŞ AZALDI');}else{toast('ÖN KEPENK AÇIK','CAM AÇIKTA');if(anomalyActive&&!anomalyResolved)toast('TIKLAMA YENİDEN BAŞLADI','ÖN CAM · GERİDE DUR');}}
+function prepareOrder(){if(!orderReady){orderReady=true;document.querySelector('#orderStatus').textContent='031 numaralı sipariş hazır';document.querySelector('#orderObjective').classList.remove('pending');document.querySelector('#orderObjective .check').textContent='✓';document.querySelector('#orderButtonText').textContent='Deliver order';toast('SİPARİŞ #031 READY','ÇOK ACI · SOĞANSIZ · TEZGAHTAN AL');ping();}else{document.querySelector('#orderStatus').textContent='031 numaralı sipariş teslim edildi';document.querySelector('#orderButtonText').textContent='Sipariş tamamlandı';toast('TESLİMAT TAMAMLANDI','KAPIYI AÇMAK İÇİN BİR SEBEP AZALDI');}}
+document.querySelectorAll('.role-btn').forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.role)));
+document.querySelector('#inspectBtn').addEventListener('click',inspect);document.querySelector('#shutterBtn').addEventListener('click',toggleShutter);document.querySelector('#orderBtn').addEventListener('click',prepareOrder);
+document.querySelector('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;document.querySelector('#soundBtn').textContent=soundOn?'♫':'♪';if(soundOn){audioCtx=audioCtx||new AudioContext();ping();}});
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='e')inspect();if(k==='r')toggleShutter();if(k==='f')prepareOrder();if(e.key==='F1')setRole('cook');if(e.key==='F2')setRole('security');if(e.key==='F3')setRole('courier');if(k==='escape'&&cameraMode)setCamera(false);});
+// Camera mode is directly available from a click on the camera station.
+renderer.domElement.addEventListener('dblclick',()=>setCamera(!cameraMode));
+// Tap visual can also be acknowledged by clicking the anomaly through the glass.
+renderer.domElement.addEventListener('pointerdown',e=>{if(!anomalyActive||anomalyResolved)return;pointer.x=(e.clientX/innerWidth)*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObject(anomaly,true);if(hits.length)inspect();});
+function activateAnomaly(){if(anomalyActive)return;anomalyActive=true;anomaly.visible=true;ring.visible=true;document.querySelector('#phaseNotice').textContent='03:00 · bu saatten sonra sıradan müşteri yok';document.querySelector('#phaseLabel').textContent='GECE YARISINDAN SONRA';document.querySelector('#missionCopy').textContent='Cama üç hafif tık. Kameranın gösterdiği yerde kimse yok.';document.querySelector('#orderStatus').textContent='Something is at the front window';toast('CAMA ÜÇ KEZ TIKLADI','KAMERA 01 · ÖN CAM · 03:00 AM');ping();}
+// Main loop
+const clock3=new THREE.Clock();let lastSec=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock3.getDelta(),.05);elapsed+=dt;nightSeconds+=dt*2.15;const h=Math.floor(nightSeconds/3600)%24,m=Math.floor(nightSeconds/60)%60;document.querySelector('#clock').innerHTML=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}<small>AM</small>`;document.querySelector('#shiftProgress').style.width=`${Math.min(100,((nightSeconds-(2*3600+58*60))/240)*100)}%`;if(!anomalyActive&&nightSeconds>=3*3600)activateAnomaly();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.querySelector('#toast').classList.remove('show');}
+ if(anomalyActive&&!anomalyResolved){const pulse=.5+Math.sin(elapsed*4.2)*.5;ring.scale.setScalar(.8+pulse*.55);ring.material.opacity=.35+pulse*.55;anomaly.position.y=Math.sin(elapsed*1.1)*.013;}
+ warm.intensity=68+Math.sin(elapsed*2.7)*3;redLight.intensity=26+Math.sin(elapsed*3.8)*2;renderer.render(scene,camera);}
+animate();
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));}addEventListener('resize',resize);
+</script>
+</body>
+</html>
